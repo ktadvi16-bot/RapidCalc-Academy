@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- ૧.RapidCalc Academy -->
+    <title>MathNinja - Fast Calculation Practice</title>
+    <style>
+        /* ==========================================
+           ઇન્ટરફેસ અને થીમ કલર્સ (Theme Customization)
+           ========================================== */
+        :root {
+            --primary-color: #6c5ce7;     /* મેઇન પર્પલ કલર */
+            --accent-color: #00b894;      /* ગ્રીન એક્સેન્ટ */
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); /* ડાર્ક મોડર્ન બેકગ્રાઉન્ડ */
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --border-color: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* પ્રોફેશનલ કાર્ડ ઇન્ટરફેસ */
+        .main-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            width: 360px;
+        }
+
+        /* નવું હેડર અને બ્રાન્ડિંગ */
+        .brand-name {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin: 0 0 5px 0;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 20px;
+        }
+
+        /* કસ્ટમ મોડ સિલેક્ટર */
+        select {
+            width: 100%;
+            padding: 10px;
+            font-size: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: #0f172a;
+            color: var(--text-color);
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        .timer-box {
+            font-size: 16px;
+            color: #ff7675;
+            font-weight: bold;
+            background: rgba(255, 118, 117, 0.1);
+            padding: 8px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        /* ક્વેશ્ચન બોક્સ */
+        .question-box {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #fdcb6e;
+            letter-spacing: 2px;
+        }
+
+        /* મોડર્ન ઇનપુટ બોક્સ */
+        input[type="number"] {
+            width: 80%;
+            padding: 12px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            background-color: #0f172a;
+            color: #fff;
+            transition: 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px rgba(108, 92, 231, 0.3);
+        }
+
+        /* બટન ડિઝાઈન */
+        .btn-start {
+            margin-top: 20px;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .btn-start:hover {
+            background-color: #5b4bc4;
+        }
+
+        .btn-start:disabled {
+            background-color: #475569;
+            cursor: not-allowed;
+        }
+
+        .stats-box {
+            margin-top: 20px;
+            font-size: 16px;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-card">
+    <!-- ૨. તમારી વેબસાઇટનું નવું નામ અહીં બદલો -->
+    <h1 class="brand-name">MathNinja</h1>
+    <div class="subtitle">Speed Math Trainer</div>
+
+    <!-- પ્રેક્ટિસ મોડ -->
+    <select id="math-mode" onchange="resetGame()">
+        <option value="add">સરવાળા (+)</option>
+        <option value="sub">બાદબાકી (-)</option>
+        <option value="mul">ગુણાકાર (×)</option>
+        <option value="div">ભાગાકાર (÷)</option>
+        <option value="sqrt">વર્ગમૂળ (√)</option>
+    </select>
+
+    <div class="timer-box" id="timer">સમય: 60s</div>
+    <div class="question-box" id="question">તૈયાર થઈ જાઓ!</div>
+
+    <input type="number" id="answer" placeholder="જવાબ આપો" disabled autofocus>
+
+    <button class="btn-start" id="start-btn" onclick="startGame()">રમવાનું શરૂ કરો</button>
+
+    <div class="stats-box">
+        સ્કોર: <span id="score" style="color: var(--accent-color); font-weight: bold;">0</span>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    let timeLeft = 60;
+    let timerId = null;
+    let correctAnswer;
+
+    function generateQuestion() {
+        const mode = document.getElementById('math-mode').value;
+        let num1, num2;
+
+        switch(mode) {
+            case 'add':
+                num1 = Math.floor(Math.random() * 50) + 1;
+                num2 = Math.floor(Math.random() * 50) + 1;
+                correctAnswer = num1 + num2;
+                document.getElementById('question').innerText = `${num1} + ${num2}`;
+                break;
+            case 'sub':
+                num1 = Math.floor(Math.random() * 50) + 20;
+                num2 = Math.floor(Math.random() * num1) + 1;
+                correctAnswer = num1 - num2;
+                document.getElementById('question').innerText = `${num1} - ${num2}`;
+                break;
+            case 'mul':
+                num1 = Math.floor(Math.random() * 20) + 2;
+                num2 = Math.floor(Math.random() * 15) + 2;
+                correctAnswer = num1 * num2;
+                document.getElementById('question').innerText = `${num1} × ${num2}`;
+                break;
+            case 'div':
+                num2 = Math.floor(Math.random() * 12) + 2;
+                correctAnswer = Math.floor(Math.random() * 15) + 1;
+                num1 = num2 * correctAnswer;
+                document.getElementById('question').innerText = `${num1} ÷ ${num2}`;
+                break;
+            case 'sqrt':
+                correctAnswer = Math.floor(Math.random() * 30) + 1;
+                num1 = correctAnswer * correctAnswer;
+                document.getElementById('question').innerText = `√${num1}`;
+                break;
+        }
+
+        document.getElementById('answer').value = '';
+    }
+
+    document.getElementById('answer').addEventListener('input', function() {
+        if (parseInt(this.value) === correctAnswer) {
+            score++;
+            document.getElementById('score').innerText = score;
+            generateQuestion();
+        }
+    });
+
+    function startGame() {
+        score = 0;
+        timeLeft = 60;
+        document.getElementById('score').innerText = score;
+        document.getElementById('answer').disabled = false;
+        document.getElementById('math-mode').disabled = true;
+        document.getElementById('answer').focus();
+        document.getElementById('start-btn').disabled = true;
+
+        generateQuestion();
+
+        timerId = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `સમય: ${timeLeft}s`;
+
+            if (timeLeft <= 0) {
+                clearInterval(timerId);
+                alert(`સમય પૂરો થયો!\nતમારો સ્કોર: ${score}`);
+                resetGame();
+            }
+        }, 1000);
+    }
+
+    function resetGame() {
+        clearInterval(timerId);
+        timeLeft = 60;
+        score = 0;
+        document.getElementById('timer').innerText = `સમય: 60s`;
+        document.getElementById('score').innerText = '0';
+        document.getElementById('question').innerText = 'તૈયાર થઈ જાઓ!';
+        document.getElementById('answer').value = '';
+        document.getElementById('answer').disabled = true;
+        document.getElementById('math-mode').disabled = false;
+        document.getElementById('start-btn').disabled = false;
+    }
+</script>
+
+</body>
+</html>
